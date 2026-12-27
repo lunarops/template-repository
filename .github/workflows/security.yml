@@ -1,20 +1,26 @@
 # The lunarops security gate from lunarops/ci-platform: zizmor and actionlint,
 # gitleaks, Semgrep CE, and a weekly pya posture report. Baselines go in this repo:
 # .github/zizmor.yml, .github/actionlint.yaml, .gitleaks.toml, nosemgrep comments.
+#
+# FIRST STEP IN A NEW REPO: replace the `on:` block below with
+#   on:
+#     pull_request:
+#     push:
+#       branches: [main, master]
+#     schedule:
+#       - cron: "51 6 * * 1"  # weekly pya posture report
+#     workflow_dispatch:
+# This template is public, and GitHub fails a public repo's run at startup when it
+# calls a private repo's workflow, before any `if:` is read. So the template itself
+# only ever runs this file by hand, where it would fail the same way.
 name: security
 on:
-  pull_request:
-  push:
-    branches: [main, master]
-  schedule:
-    - cron: "51 6 * * 1"  # weekly pya posture report
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   security:
-    # This template is public and cannot call the private ci-platform, so the job
-    # runs only in the private repos created from it.
+    # Belt and braces for a dispatch in the template; the triggers above are the real guard.
     if: github.repository != 'lunarops/template-repository'
     uses: lunarops/ci-platform/.github/workflows/security.yml@adfd153569d969026b8c2fed085df8298f4b4442 # security-v1.0.0
     with:
