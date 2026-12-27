@@ -1,0 +1,22 @@
+# The lunarops security gate from lunarops/ci-platform: zizmor and actionlint,
+# gitleaks, Semgrep CE, and a weekly pya posture report. Baselines go in this repo:
+# .github/zizmor.yml, .github/actionlint.yaml, .gitleaks.toml, nosemgrep comments.
+name: security
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  schedule:
+    - cron: "51 6 * * 1"  # weekly pya posture report
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  security:
+    # This template is public and cannot call the private ci-platform, so the job
+    # runs only in the private repos created from it.
+    if: github.repository != 'lunarops/template-repository'
+    uses: lunarops/ci-platform/.github/workflows/security.yml@adfd153569d969026b8c2fed085df8298f4b4442 # security-v1.0.0
+    with:
+      # Narrow to your stack; keep p/security-audit and p/secrets.
+      semgrep_rulesets: p/default p/security-audit p/secrets p/github-actions
